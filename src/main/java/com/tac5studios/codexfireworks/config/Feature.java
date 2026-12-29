@@ -42,6 +42,8 @@ public enum Feature {
     // [shows]
     LAUNCHERS("shows", "launchers", true, "Launcher block that fires rockets on redstone or a show cue."),
     SHOWS("shows", "shows", true, "Show Controller, Show Cards and /fireworks show."),
+    SHOW_MUSIC("shows", "show_music", true, "Music cues: a show can play music discs, timed with the rockets."),
+    SHOW_PREVIEW("shows", "show_preview", true, "Preview button: plays a show on your own screen without using rockets."),
 
     // [rules]
     PLAYER_DAMAGE("rules", "player_damage", true,

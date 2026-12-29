@@ -1,11 +1,26 @@
 // Shared setup for the generated builds (common6, common9, common11, mc26_x). Each one sets neoVersion,
 // javaVersion, renameFiles and overrideDirs before applying this. The override dirs come first and replace
 // any file with the same path in versions/common; the 1.21.5 adapter in versions/v5 is added, and every
-// rename file is applied in order.
+// rename file is applied in order. Setting ccVersion (a Modrinth version id of CC: Tweaked) adds the peripherals
+// in versions/cc, compiled against that version.
 java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
+boolean cc = project.hasProperty('ccVersion')
 
 repositories {
     mavenCentral()
+    if (cc) {
+        // CC: Tweaked (optional: peripherals), only published on Modrinth
+        maven {
+            url = 'https://api.modrinth.com/maven'
+            content { includeGroup 'maven.modrinth' }
+        }
+    }
+}
+
+dependencies {
+    // only compiled against, never needed at runtime
+    if (cc) compileOnly "maven.modrinth:cc-tweaked:${ccVersion}"
 }
 
 neoForge {
@@ -18,7 +33,7 @@ def renames = renameFiles.collectMany { file(it).readLines() }
 def generated = layout.buildDirectory.dir('generated/java')
 
 def generateSource = tasks.register('generateSource', Sync) {
-    from(overrideDirs + ['../common/src/main/java', '../v5/src/main/java'])
+    from((cc ? ['../cc/src/main/java'] : []) + overrideDirs + ['../common/src/main/java', '../v5/src/main/java'])
     into generated
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     inputs.files renameFiles

@@ -20,6 +20,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -103,12 +104,24 @@ public final class ClientEvents {
         public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {
             ClientSettings.reset();
             CodexSpark.resetCount();
+            ShowPreview.reset();
+            ShowSounds.clear();
+        }
+
+        @SubscribeEvent
+        @SuppressWarnings({"unused", "resource"}) // called by the event bus; the levels belong to the game
+        public static void onRespawn(ClientPlayerNetworkEvent.Clone e) {
+            CodexSpark.resetCount(); // the particle engine is cleared on a dimension change
+            if (e.getOldPlayer().level() != e.getNewPlayer().level()) {
+                ShowPreview.reset();
+                ShowSounds.clear();
+            }
         }
 
         @SubscribeEvent
         @SuppressWarnings("unused") // called by the event bus
-        public static void onRespawn(ClientPlayerNetworkEvent.Clone e) {
-            CodexSpark.resetCount(); // the particle engine is cleared on a dimension change
+        public static void onTick(ClientTickEvent.Post e) {
+            ShowPreview.tick();
         }
 
         private static Component line(String key, Component value) {

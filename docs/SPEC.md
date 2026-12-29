@@ -2,12 +2,12 @@
 
 Firework mod for NeoForge 1.21.1 where players design their own rockets: the burst shape, the formation of several bursts, and timed shows. Part of the Codex family (TAC5 Studios / Telmarine).
 
-Status: 1.0.0 released (build phases 1-6). 1.0.1 adds automation (see "Automation (1.0.1)"). Phase 1: shapes, shell data, rocket presets, /fireworks give rocket, master control file, overlap guard. Phases 2-6: Firework Workbench, patterns and Pattern Cards, text mode, pattern presets, Mystery Rocket, rarity, shape sounds, Launcher, Show Controller, Show Cards, /fireworks show, limits, client spark cap, protection and permissions.
+Status: 1.0.0 released (build phases 1-6). 1.0.1 adds automation (see "Automation (1.0.1)"). 1.1 adds music cues and show previews (see "3. Shows"). Phase 1: shapes, shell data, rocket presets, /fireworks give rocket, master control file, overlap guard. Phases 2-6: Firework Workbench, patterns and Pattern Cards, text mode, pattern presets, Mystery Rocket, rarity, shape sounds, Launcher, Show Controller, Show Cards, /fireworks show, limits, client spark cap, protection and permissions.
 
 ## Identity
 - Name: Codex: Fireworks · mod ID `codex_fireworks` · package `com.tac5studios.codexfireworks`
 - **Client + server** (like Title Scrolls). New burst shapes are drawn by the client, so players need the mod.
-- NeoForge 21.1.x, Java 21, version 1.0.1
+- NeoForge 21.1.x, Java 21, version 1.1
 - Ranges: `minecraft_version_range=[1.21.1]`, `neo_version_range=[21.1.0,21.2)`
 - Custom license (free, credit Telmarine, no resale). CurseForge + GitHub only.
 - Works on its own. Elements: Claims and other claim mods, Create and CC: Tweaked are optional hooks.
@@ -82,6 +82,8 @@ Smiley, Star, Ghost, Sword, Crown, Skull, Pumpkin, Snowflake, Christmas Tree, Pr
 - **Launcher** block: holds rockets, fires on redstone or when a show cue says so. Settings: angle, spread, fire count, interval.
 - **Show Controller** block: a timeline of cues (time → launcher id → rocket slot). Launchers link to a controller with a linking tool (or shift-click), within a configurable range.
 - Show Card item stores a show so it can be copied between controllers. Loop, start on redstone, start by command.
+- **Music cues** (1.1, `show_music`): a cue can start a jukebox song (any registered `jukebox_song`, so discs from other mods and datapacks work) or stop the one playing. It plays from the controller to players within `music_range` blocks and goes on after the last cue until it ends, the show is stopped or the controller is removed. A looping show waits for its song to end before it starts over. With `music_needs_disc` on, adding a song takes having its disc in your inventory (creative players can pick any); the disc isn't used up.
+- **Show preview** (1.1, `show_preview`): plays the whole show, music included, for the player who pressed it only. The server works out the shots with the same slot, turn and interval rules as a real show and sends them once; the client flies them. No rockets are used, every slot counts as never running out, and an empty slot uses the rocket it remembers.
 - Staff command `/fireworks show start|stop <name>` for server events (New Year, launch day).
 
 ## Automation (1.0.1)
@@ -91,7 +93,7 @@ Asked for by players running Create and CC: Tweaked packs. Every part has its ow
 - No clash: the workbench never takes rockets in and the launcher only takes rockets, so one pipe network can feed both.
 - **Copy recipe** (`copy_recipe`): custom crafting recipe `codex_fireworks:rocket_copy`. Rocket + `[copying]` paper, gunpowder and firework stars gives the rocket x2 (the original goes into the result, so Create's Mechanical Crafter, which doesn't hand back grid leftovers, works too).
 - **Create Deployer** (`create_deployer`): listens to Create's `DeployerRecipeSearchEvent` (only when Create is loaded). Held copyable rocket + plain rocket (no stars) on the belt or depot gives a deployer application recipe with the copy as result and the held rocket kept.
-- **CC: Tweaked** (`computercraft`): peripheral capability on Launcher (`firework_launcher`), Show Controller (`show_controller`) and Firework Workbench (`firework_workbench`), registered only when CC: Tweaked is loaded. Functions run on the server thread.
+- **CC: Tweaked** (`computercraft`): peripheral capability on Launcher (`firework_launcher`), Show Controller (`show_controller`) and Firework Workbench (`firework_workbench`), registered only when CC: Tweaked is loaded. In the 1.21.1, 1.21.6-8, 1.21.11, 26.1, 26.2 and 26.3 jars; CC: Tweaked has no published NeoForge build for the rest. Functions run on the server thread.
 - What can be copied: rockets with bursts, never a Mystery Rocket, only the rarities listed in `[copying] rarities` (default common; untagged rockets count as common).
 - Create (6.0.10) and CC: Tweaked (1.122.0 API) are compile-only dependencies; their classes are only touched when the mod is loaded.
 

@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public record ShowActionPayload(BlockPos pos, int action, int arg) implements CustomPacketPayload {
 
-    public static final int START = 0, STOP = 1, WRITE_CARD = 2, READ_CARD = 3, UNLINK = 4, LINK = 5, TEST_CUE = 6;
+    public static final int START = 0, STOP = 1, WRITE_CARD = 2, READ_CARD = 3, UNLINK = 4, LINK = 5, TEST_CUE = 6, PREVIEW = 7;
 
     public static final Type<ShowActionPayload> TYPE = new Type<>(CodexFireworks.id("show_action"));
 

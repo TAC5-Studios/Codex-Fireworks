@@ -19,9 +19,13 @@ import java.util.List;
  * @param launchers linked launchers in order
  * @param running   the show is playing
  * @param maxCues   limits.toml max_cues
+ * @param options   the constants below, added together
  */
-public record OpenShowPayload(BlockPos pos, ShowData show, List<BlockPos> launchers, boolean running, int maxCues)
+public record OpenShowPayload(BlockPos pos, ShowData show, List<BlockPos> launchers, boolean running, int maxCues, int options)
         implements CustomPacketPayload {
+
+    /** Music cues are on; any song can be picked (not only the discs you carry); previews are on. */
+    public static final int MUSIC = 1, ANY_SONG = 2, PREVIEW = 4;
 
     public static final Type<OpenShowPayload> TYPE = new Type<>(CodexFireworks.id("open_show"));
 
@@ -31,7 +35,12 @@ public record OpenShowPayload(BlockPos pos, ShowData show, List<BlockPos> launch
             BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(256)), OpenShowPayload::launchers,
             ByteBufCodecs.BOOL, OpenShowPayload::running,
             ByteBufCodecs.VAR_INT, OpenShowPayload::maxCues,
+            ByteBufCodecs.VAR_INT, OpenShowPayload::options,
             OpenShowPayload::new);
+
+    public boolean has(int option) {
+        return (options & option) != 0;
+    }
 
     @Override
     public @NotNull Type<? extends CustomPacketPayload> type() {

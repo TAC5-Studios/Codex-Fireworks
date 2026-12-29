@@ -5,6 +5,7 @@
 \.drawString\( => .text(
 public void render\(@NotNull GuiGraphicsExtractor => public void extractRenderState(@NotNull GuiGraphicsExtractor
 public void renderBackground\(@NotNull GuiGraphicsExtractor => public void extractBackground(@NotNull GuiGraphicsExtractor
+\brenderTransparentBackground\( => extractTransparentBackground(
 super\.render\(g, => super.extractRenderState(g,
 super\.renderBackground\(g, => super.extractBackground(g,
 ^import net\.minecraft\.client\.renderer\.LightTexture;$ => import net.minecraft.util.LightCoordsUtil;
@@ -34,3 +35,5 @@ protected void renderLabels\(@NotNull GuiGraphicsExtractor g, => protected void 
 \bg\.renderFakeItem\( => g.fakeItem(
 \bg\.renderItem\( => g.item(
 \bg\.renderItemDecorations\( => g.itemDecorations(
+# jukebox songs are read from the stack alone
+JukeboxSong\.fromStack\(registries, stack\) => JukeboxSong.fromStack(stack)

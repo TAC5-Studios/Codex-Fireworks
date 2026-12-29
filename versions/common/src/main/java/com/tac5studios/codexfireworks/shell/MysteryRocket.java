@@ -39,6 +39,13 @@ public final class MysteryRocket {
         ((FireworkRocketEntityAccessor) rocket).codex_fireworks$setLifetime(10 * (1 + preset.flight()) + r.nextInt(6) + r.nextInt(7));
     }
 
+    /** The rocket a preview shows for this one: a random preset for a Mystery Rocket, otherwise the rocket itself. */
+    public static ItemStack preview(ItemStack rocket, RandomSource random) {
+        if (!RocketFactory.isMystery(rocket) || !Features.on(Feature.MYSTERY_ROCKET)) return rocket;
+        RocketPreset preset = pick(random);
+        return preset == null ? rocket : RocketFactory.rocket(preset, 1);
+    }
+
     private static RocketPreset pick(RandomSource random) {
         List<? extends String> pool = Limits.MYSTERY_POOL.get();
         List<RocketPreset> options = new ArrayList<>();

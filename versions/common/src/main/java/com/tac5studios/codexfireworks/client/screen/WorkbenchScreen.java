@@ -370,8 +370,15 @@ public class WorkbenchScreen extends InputContainerScreen<WorkbenchMenu> {
         renderTooltip(g, mx, my);
     }
 
+    /** The dark overlay. From 1.21.6 the game draws the background apart from render, so a preview hides it here. */
+    @Override
+    public void renderTransparentBackground(@NotNull GuiGraphics g) {
+        if (previewTicks <= 0) super.renderTransparentBackground(g);
+    }
+
     @Override
     protected void renderBg(@NotNull GuiGraphics g, float partial, int mx, int my) {
+        if (previewTicks > 0) return;
         int x = leftPos, y = topPos;
         Ui.panel(g, x, y, imageWidth, imageHeight);
 

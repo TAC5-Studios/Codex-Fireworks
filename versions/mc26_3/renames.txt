@@ -10,3 +10,4 @@
 createFireworks\(DDDDDDLjava/util/List;\)V => createFireworks(DDDDDDLjava/util/List;Z)V
 List<FireworkExplosion> explosions, Operation<Void> original\) \{ => List<FireworkExplosion> explosions, boolean playSound, Operation<Void> original) {
 original\.call\(level, x, y, z, dx, dy, dz, explosions\); => original.call(level, x, y, z, dx, dy, dz, explosions, playSound);
+createFireworks\(x, y, z, 0, 0, 0, stars\) => createFireworks(x, y, z, 0, 0, 0, stars, true)

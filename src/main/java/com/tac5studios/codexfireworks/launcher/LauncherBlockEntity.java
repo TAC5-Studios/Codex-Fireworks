@@ -338,6 +338,32 @@ public class LauncherBlockEntity extends BlockEntity implements MenuProvider {
         return ItemStack.EMPTY;
     }
 
+    /** What this slot fires in a preview: the rocket in it, or else the one it remembers. */
+    private ItemStack planned(int slot) {
+        ItemStack in = items.getItem(slot);
+        return in.isEmpty() ? memory[slot] : in;
+    }
+
+    /** The slot the next shot in turn starts looking from. */
+    public int nextSlot() {
+        return nextSlot;
+    }
+
+    /** The slot a shot would come from (the same rules as a real shot), or -1 when there's nothing to fire. */
+    public int plannedSlot(int slot, int next) {
+        if (slot >= 0 && slot < SLOTS && !planned(slot).isEmpty()) return slot;
+        for (int k = 0; k < SLOTS; k++) {
+            int i = Mth.positiveModulo(next + k, SLOTS);
+            if (!planned(i).isEmpty()) return i;
+        }
+        return -1;
+    }
+
+    /** One rocket from this slot for a preview. Nothing is taken. */
+    public ItemStack plannedRocket(int slot) {
+        return planned(slot).copyWithCount(1);
+    }
+
     public int rocketCount() {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) n += items.getItem(i).getCount();

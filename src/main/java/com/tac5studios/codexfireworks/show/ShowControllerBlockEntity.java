@@ -66,7 +66,7 @@ public class ShowControllerBlockEntity extends BlockEntity {
         List<Cue> fixed = new ArrayList<>();
         for (Cue c : show.cues()) {
             if (c.launcher() == removed) continue;
-            fixed.add(c.launcher() > removed ? new Cue(c.time(), c.launcher() - 1, c.slot()) : c);
+            fixed.add(c.launcher() > removed ? c.withLauncher(c.launcher() - 1) : c);
         }
         show = show.withCues(fixed);
         setChanged();

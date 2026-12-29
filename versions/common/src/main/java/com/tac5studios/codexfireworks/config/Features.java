@@ -1,5 +1,6 @@
 package com.tac5studios.codexfireworks.config;
 
+import com.tac5studios.codexfireworks.compat.cc.CcHook;
 import com.tac5studios.codexfireworks.core.Mods;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -43,6 +44,7 @@ public final class Features {
 
         String section = null;
         for (Feature f : Feature.values()) {
+            if (f == Feature.COMPUTERCRAFT && !CcHook.BUILT) continue; // no switch in the jars without the peripherals
             if (!f.section.equals(section)) {
                 if (section != null) b.pop();
                 section = f.section;

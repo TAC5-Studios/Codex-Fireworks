@@ -50,6 +50,12 @@ public record ShowData(String name, boolean loop, boolean redstoneStart, List<Cu
         return cues.isEmpty() ? 0 : cues.getLast().time();
     }
 
+    /** True when at least one cue fires a rocket. */
+    public boolean hasRockets() {
+        for (Cue c : cues) if (!c.isMusic()) return true;
+        return false;
+    }
+
     public ShowData withCues(List<Cue> c) {
         return new ShowData(name, loop, redstoneStart, c);
     }

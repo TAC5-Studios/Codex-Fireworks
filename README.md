@@ -21,7 +21,7 @@ Every jar has the same features, configs and commands. Grab the one for your Min
 | 26.2.x | `codex_fireworks-<version>-26.2.jar` |
 | 26.3.x | `codex_fireworks-<version>-26.3.jar` |
 
-1.21.2 isn't supported (NeoForge only had beta builds for it). The Create Deployer copying and the CC: Tweaked peripherals are in the 1.21.1 jar only. Claim mod hooks only work on the versions those mods are made for.
+1.21.2 isn't supported (NeoForge only had beta builds for it). The Create Deployer copying is in the 1.21.1 jar only. The CC: Tweaked peripherals are in every jar except 1.21.3-5 and 1.21.9-10, which CC: Tweaked has no build for. Claim mod hooks only work on the versions those mods are made for.
 
 ## Burst shapes
 
@@ -160,7 +160,7 @@ launcher.fire(1)
 
 ## Automation switches
 
-`features.toml` `[automation]`: `launcher_pipes`, `workbench_copying`, `copy_recipe`, `create_deployer` and `computercraft` (the last two in the 1.21.1 jar only). All on by default. Create and CC: Tweaked are optional; the mod works without them.
+`features.toml` `[automation]`: `launcher_pipes`, `workbench_copying`, `copy_recipe`, `create_deployer` (1.21.1 only) and `computercraft` (not in the 1.21.3-5 and 1.21.9-10 jars). All on by default. Create and CC: Tweaked are optional; the mod works without them.
 
 ## Size
 
@@ -219,7 +219,7 @@ All jars land in `build/libs/`.
 - 1.21.1: `gradlew build` (Java 21)
 - 1.21.3 and up: `gradlew -p versions assemble` (the 26.x jars need JDK 25; Gradle downloads it if it's missing)
 
-The 1.21.1 code is in `src/`. The newer versions share the code in `versions/common`, built as is for 1.21.3 - 1.21.5 (with the calls that differ between those in `versions/v3`, `v4` and `v5`). The later builds copy it with the rename lists in `versions/common6`, `common9`, `common11` and `mc26_*` applied, and swap in the files in `versions/e6`, `e9` and `e26` where the code changed too much for renames.
+The 1.21.1 code is in `src/`. The newer versions share the code in `versions/common`, built as is for 1.21.3 - 1.21.5 (with the calls that differ between those in `versions/v3`, `v4` and `v5`). The later builds copy it with the rename lists in `versions/common6`, `common9`, `common11` and `mc26_*` applied, and swap in the files in `versions/e6`, `e9` and `e26` where the code changed too much for renames. `versions/cc` has the CC: Tweaked peripherals.
 
 ## License
 

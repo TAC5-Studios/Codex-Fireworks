@@ -24,7 +24,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Server side of the Show Controller screen: opening it, saving the show and the buttons. */
 @SuppressWarnings("resource") // ServerLevel is AutoCloseable, but these levels belong to the server and must not be closed
@@ -35,7 +37,17 @@ public final class ShowActions {
     public static void open(ServerPlayer player, ShowControllerBlockEntity be) {
         GlobalPos key = GlobalPos.of(player.serverLevel().dimension(), be.getBlockPos());
         PacketDistributor.sendToPlayer(player, new OpenShowPayload(be.getBlockPos(), be.show(), be.launchers(),
-                ShowRunner.running(key), Limits.MAX_CUES.get()));
+                ShowRunner.running(key), Limits.MAX_CUES.get(), options(player)));
+    }
+
+    private static int options(ServerPlayer player) {
+        return (Features.on(Feature.SHOW_MUSIC) ? OpenShowPayload.MUSIC : 0)
+                + (anySong(player) ? OpenShowPayload.ANY_SONG : 0)
+                + (Features.on(Feature.SHOW_PREVIEW) ? OpenShowPayload.PREVIEW : 0);
+    }
+
+    private static boolean anySong(ServerPlayer player) {
+        return !Limits.MUSIC_NEEDS_DISC.get() || player.isCreative();
     }
 
     /** The controller when this player may change it right now, otherwise null (with a message). */
@@ -62,7 +74,7 @@ public final class ShowActions {
     public static void save(ServerPlayer player, SaveShowPayload p) {
         ShowControllerBlockEntity be = editable(player, p.pos());
         if (be == null) return;
-        ShowData show = clean(p.show(), be.launchers().size());
+        ShowData show = checkSongs(player, clean(p.show(), be.launchers().size()), be.show());
         if (show.cues().size() > Limits.MAX_CUES.get()) {
             Msg.send(player, "show.too_many_cues", "max", Limits.MAX_CUES.get());
             show = show.withCues(show.cues().subList(0, Limits.MAX_CUES.get()));
@@ -80,7 +92,27 @@ public final class ShowActions {
     /** Cues that point at launchers which aren't linked are kept but clamped to the linked count. */
     private static ShowData clean(ShowData show, int launchers) {
         List<Cue> out = new ArrayList<>();
-        for (Cue c : show.cues()) out.add(new Cue(c.time(), Math.min(c.launcher(), launchers), c.slot()));
+        for (Cue c : show.cues()) out.add(c.withLauncher(Math.min(c.launcher(), launchers)));
+        return show.withCues(out);
+    }
+
+    /** Drops songs this server doesn't have, and new songs the player has no disc for (when limits.toml asks for one). */
+    private static ShowData checkSongs(ServerPlayer player, ShowData show, ShowData before) {
+        Set<String> allowed = new HashSet<>(ShowMusic.discs(player.registryAccess(), player.getInventory()));
+        for (Cue c : before.cues()) allowed.add(c.music());
+        List<Cue> out = new ArrayList<>();
+        boolean noDisc = false;
+        for (Cue c : show.cues()) {
+            if (c.isMusic() && !c.music().equals(Cue.STOP_MUSIC)) {
+                if (ShowMusic.find(player.registryAccess(), c.music()).isEmpty()) continue;
+                if (!anySong(player) && !allowed.contains(c.music())) {
+                    noDisc = true;
+                    continue;
+                }
+            }
+            out.add(c);
+        }
+        if (noDisc) Msg.send(player, "show.no_disc");
         return show.withCues(out);
     }
 
@@ -132,7 +164,12 @@ public final class ShowActions {
             }
             case ShowActionPayload.TEST_CUE -> {
                 List<Cue> cues = be.show().cues();
-                if (p.arg() >= 0 && p.arg() < cues.size()) ShowRunner.fire(level, be.launchers(), cues.get(p.arg()));
+                if (p.arg() >= 0 && p.arg() < cues.size()) ShowRunner.fire(level, p.pos(), be.launchers(), cues.get(p.arg()));
+            }
+            case ShowActionPayload.PREVIEW -> {
+                String err = ShowPreviews.start(player, level, be);
+                if (err == null) return; // the screen closes
+                Msg.send(player, err);
             }
             default -> {
                 return;

@@ -28,7 +28,8 @@ import java.util.List;
 
 /**
  * All packets of this mod.
- * Server -> player: drawing switches, open the pattern screen, open/refresh the show screen.
+ * Server -> player: drawing switches, open the pattern screen, open/refresh the show screen,
+ * show music and show previews.
  * Player -> server: craft in the workbench, save a pattern, save a show, show buttons.
  */
 @SuppressWarnings("unused") // nested classes are found by @EventBusSubscriber
@@ -44,7 +45,7 @@ public final class Network {
         @SubscribeEvent
         @SuppressWarnings("unused") // called by the event bus
         public static void onRegisterPayloads(RegisterPayloadHandlersEvent e) {
-            PayloadRegistrar r = e.registrar("3");
+            PayloadRegistrar r = e.registrar("4");
             r.playToClient(SettingsPayload.TYPE, SettingsPayload.CODEC,
                     (payload, ctx) -> ctx.enqueueWork(() -> ClientSettings.apply(payload)));
             r.playToClient(OpenPatternPayload.TYPE, OpenPatternPayload.CODEC,
@@ -53,6 +54,10 @@ public final class Network {
                     (payload, ctx) -> ctx.enqueueWork(() -> LinkClicks.setClientLinking(payload.active())));
             r.playToClient(OpenShowPayload.TYPE, OpenShowPayload.CODEC,
                     (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.openShow(payload)));
+            r.playToClient(ShowMusicPayload.TYPE, ShowMusicPayload.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showMusic(payload)));
+            r.playToClient(ShowPreviewPayload.TYPE, ShowPreviewPayload.CODEC,
+                    (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.previewShow(payload)));
 
             r.playToServer(CraftRocketPayload.TYPE, CraftRocketPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof WorkbenchMenu m && m.containerId == payload.containerId()) {

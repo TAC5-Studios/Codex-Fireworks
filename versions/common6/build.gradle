@@ -8,4 +8,5 @@ ext.neoVersion = '21.8.57'
 ext.javaVersion = 21
 ext.renameFiles = ['renames.txt']
 ext.overrideDirs = ['../e6/src/main/java']
+ext.ccVersion = 'dBPmp0IA' // CC: Tweaked 1.116.1 for 1.21.8
 apply from: '../era.gradle'

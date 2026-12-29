@@ -42,6 +42,8 @@ public enum Feature {
     // [shows]
     LAUNCHERS("shows", "launchers", true, "Launcher block that fires rockets on redstone or a show cue."),
     SHOWS("shows", "shows", true, "Show Controller, Show Cards and /fireworks show."),
+    SHOW_MUSIC("shows", "show_music", true, "Music cues: a show can play music discs, timed with the rockets."),
+    SHOW_PREVIEW("shows", "show_preview", true, "Preview button: plays a show on your own screen without using rockets."),
 
     // [rules]
     PLAYER_DAMAGE("rules", "player_damage", true,
@@ -55,7 +57,9 @@ public enum Feature {
     WORKBENCH_COPYING("automation", "workbench_copying", true,
             "Sneak-right-click a Firework Workbench with a rocket to make it a template. Fed paper, gunpowder and firework stars, it makes copies."),
     COPY_RECIPE("automation", "copy_recipe", true,
-            "Crafting recipe: a rocket with paper, gunpowder and a firework star gives the rocket back plus one copy.");
+            "Crafting recipe: a rocket with paper, gunpowder and a firework star gives the rocket back plus one copy."),
+    COMPUTERCRAFT("automation", "computercraft", true,
+            "CC: Tweaked computers can control launchers, Show Controllers and Firework Workbenches.");
 
     public final String section;
     public final String key;

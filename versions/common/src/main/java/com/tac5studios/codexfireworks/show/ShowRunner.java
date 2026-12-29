@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * Runs the shows that are playing. Each tick, the cues whose time has come fire their launcher.
  * A show whose controller is in an unloaded chunk waits until it's loaded again.
- * A looping show stops once all its launchers are empty. Shows don't keep running through a server restart.
+ * A looping show starts over once its music has ended too, and stops once all its launchers are empty. Shows don't keep running through a server restart.
  */
 @EventBusSubscriber(modid = CodexFireworks.MOD_ID)
 public final class ShowRunner {
@@ -44,7 +44,7 @@ public final class ShowRunner {
     public static String start(ServerLevel level, BlockPos pos, ShowControllerBlockEntity be) {
         if (!Features.on(Feature.SHOWS)) return "show.off";
         if (be.show().cues().isEmpty()) return "show.no_cues";
-        if (be.launchers().isEmpty()) return "show.no_launchers";
+        if (be.launchers().isEmpty() && be.show().hasRockets()) return "show.no_launchers";
         GlobalPos key = GlobalPos.of(level.dimension(), pos);
         if (!RUNNING.containsKey(key)) {
             int near = 0;
@@ -53,12 +53,15 @@ public final class ShowRunner {
             }
             if (near >= Limits.MAX_SHOWS_PER_AREA.get()) return "show.too_many";
         }
+        ShowMusic.stop(key); // from an earlier run
         RUNNING.put(key, new Running(be.show()));
         return null;
     }
 
+    /** Stop the show and its music. Returns false when neither was playing. */
     public static boolean stop(GlobalPos key) {
-        return RUNNING.remove(key) != null;
+        boolean music = ShowMusic.stop(key);
+        return RUNNING.remove(key) != null || music;
     }
 
     public static boolean running(GlobalPos key) {
@@ -74,8 +77,9 @@ public final class ShowRunner {
     @SubscribeEvent
     @SuppressWarnings("unused") // called by the event bus
     public static void onTick(ServerTickEvent.Post e) {
-        if (RUNNING.isEmpty()) return;
         MinecraftServer server = e.getServer();
+        ShowMusic.tick(server);
+        if (RUNNING.isEmpty()) return;
         Iterator<Map.Entry<GlobalPos, Running>> it = RUNNING.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<GlobalPos, Running> entry = it.next();
@@ -83,6 +87,7 @@ public final class ShowRunner {
             Running r = entry.getValue();
             ServerLevel level = server.getLevel(key.dimension());
             if (level == null || !Features.on(Feature.SHOWS)) {
+                ShowMusic.stop(key);
                 it.remove();
                 continue;
             }
@@ -93,14 +98,14 @@ public final class ShowRunner {
             }
             List<BlockPos> launchers = be.launchers();
             for (Cue c : r.show.cues()) {
-                if (c.time() == r.tick) fire(level, launchers, c);
+                if (c.time() == r.tick) fire(level, key.pos(), launchers, c);
                 else if (c.time() > r.tick) break;
             }
             r.tick++;
             if (r.tick > r.show.length()) {
                 // A looping show ends by itself once every linked launcher is out of rockets.
-                if (r.show.loop() && !outOfRockets(level, launchers)) r.tick = 0;
-                else it.remove();
+                if (!r.show.loop() || (r.show.hasRockets() && outOfRockets(level, launchers))) it.remove();
+                else if (!ShowMusic.playing(level, key)) r.tick = 0;
             }
         }
     }
@@ -115,8 +120,10 @@ public final class ShowRunner {
     }
 
     /** Fire one cue right away. */
-    public static void fire(ServerLevel level, List<BlockPos> launchers, Cue c) {
-        if (c.launcher() == 0) {
+    public static void fire(ServerLevel level, BlockPos controller, List<BlockPos> launchers, Cue c) {
+        if (c.isMusic()) {
+            ShowMusic.play(level, controller, c.music());
+        } else if (c.launcher() == 0) {
             for (BlockPos p : launchers) fireAt(level, p, c.slot());
         } else if (c.launcher() <= launchers.size()) {
             fireAt(level, launchers.get(c.launcher() - 1), c.slot());
@@ -131,5 +138,6 @@ public final class ShowRunner {
     @SuppressWarnings("unused") // the event bus needs the parameter
     public static void onStopping(ServerStoppingEvent e) {
         RUNNING.clear();
+        ShowMusic.clear();
     }
 }

@@ -3,6 +3,7 @@ package com.tac5studios.codexfireworks.config;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
@@ -48,6 +49,8 @@ public final class Limits {
     public static final IntValue MIN_INTERVAL;
     public static final IntValue MAX_SHOWS_PER_AREA;
     public static final IntValue LINK_RANGE;
+    public static final BooleanValue MUSIC_NEEDS_DISC;
+    public static final IntValue MUSIC_RANGE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -106,6 +109,11 @@ public final class Limits {
                 .defineInRange("max_shows_per_area", 2, 1, 16);
         LINK_RANGE = b.comment("Furthest a launcher can be from its Show Controller, in blocks.")
                 .defineInRange("link_range", 48, 4, 128);
+        MUSIC_NEEDS_DISC = b.comment("Adding a song to a show takes having its music disc in your inventory (the disc isn't used up).",
+                        "Turn off to let everyone pick any song. Players in creative mode always can.")
+                .define("music_needs_disc", true);
+        MUSIC_RANGE = b.comment("How far from the Show Controller its music can be heard, in blocks. A jukebox reaches 64.")
+                .defineInRange("music_range", 96, 16, 256);
         b.pop();
 
         SPEC = b.build();
