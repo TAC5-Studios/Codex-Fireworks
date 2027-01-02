@@ -1,6 +1,6 @@
 # Codex: Fireworks
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20--%2026.3-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1%20--%2026.3-E68A2E?style=for-the-badge) ![Environment](https://img.shields.io/badge/Environment-Client%20%26%20Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Quality%20of%20Life-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Telmarine/Codex-Fireworks)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20--%2026.3-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1%20--%2026.3-E68A2E?style=for-the-badge) ![Environment](https://img.shields.io/badge/Environment-Client%20%26%20Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Quality%20of%20Life-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/TAC5-Studios/Codex-Fireworks)
 
 A firework mod for NeoForge 1.21.1 and up. It adds new burst shapes, rockets that pop into formations of up to 8 bursts (each with its own offset and delay), drawn patterns, launchers and timed shows, with hopper/pipe, Create and CC: Tweaked support. Install it on both the server and the client.
 
@@ -21,7 +21,7 @@ Every jar has the same features, configs and commands. Grab the one for your Min
 | 26.2.x | `codex_fireworks-<version>-26.2.jar` |
 | 26.3.x | `codex_fireworks-<version>-26.3.jar` |
 
-1.21.2 isn't supported (NeoForge only had beta builds for it). The Create Deployer copying is in the 1.21.1 jar only. The CC: Tweaked peripherals are in every jar except 1.21.3-5 and 1.21.9-10, which CC: Tweaked has no build for. Claim mod hooks only work on the versions those mods are made for.
+The Create Deployer copying is in the 1.21.1 jar only. The CC: Tweaked peripherals are in every jar except 1.21.3-5 and 1.21.9-10, which CC: Tweaked has no build for. Claim mod hooks only work on the versions those mods are made for.
 
 ## Burst shapes
 
